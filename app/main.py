@@ -1,5 +1,3 @@
-import asyncio
-import contextlib
 from contextlib import asynccontextmanager
 
 import structlog
@@ -25,6 +23,7 @@ from .dependencies.stub import (
 )
 from .repository.database.base import DatabaseRepository
 from .services.logging.logging_config import setup_structlog
+from .services.weather.task import fetch_weather
 
 logger = structlog.get_logger()
 
@@ -47,15 +46,34 @@ def create_app(
         session_maker=database.async_session_maker
     )
 
+    def setup_weather_scheduler():
+        from apscheduler.schedulers.asyncio import AsyncIOScheduler
+
+        from app.dependencies.stub import get_weather_service
+        from app.services.weather.utils import setup_task_listeners
+
+        weather_service = get_weather_service()
+
+        async def scheduled_task():
+            await fetch_weather(weather_service, database_repository)
+
+        scheduler = AsyncIOScheduler()
+        scheduler.add_job(scheduled_task, "interval", hours=1, id="weather_fetch")
+        setup_task_listeners(scheduler, database_repository)
+
+        return scheduler
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        scheduler = setup_weather_scheduler()
+        scheduler.start()
         try:
             yield
         finally:
-            pass
+            scheduler.shutdown()
 
     application = FastAPI(
-        title="FastAPI Template",
+        title="Weather API",
         version="1.0.0",
         summary=SUMMARY,
         docs_url="/api/docs",

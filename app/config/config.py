@@ -27,16 +27,11 @@ class WebServerConfig(BaseModel):
     ssl: bool = False
 
 
-class TokenConfig(BaseModel):
-    secret_key: str = "oBQBMeE_8FPxWrGbgHlqscsxp7lWA11wyO0OC-0q2lw"
-    algorithm: str = "HS256"
-    expire_minutes: int = 300
-    refresh_expire_days: int = 7
-
-
 class WeatherConfig(BaseModel):
-    api_token: str = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
     city: str = "Kyiv"
+    api_url: str = "https://wttr.in"
+    timeout: int = 10
+    api_token: str = "sk-7f8a9b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6"
 
 
 class PostgresConfigDTO(BaseModel):
@@ -54,7 +49,6 @@ class PostgresConfigDTO(BaseModel):
 class ConfigDTO(BaseModel):
     web_server: WebServerConfig = WebServerConfig()
     postgres: PostgresConfigDTO = PostgresConfigDTO()
-    jwt_token: TokenConfig = TokenConfig()
     weather: WeatherConfig = WeatherConfig()
     logging: LoggingConfig = LoggingConfig()
 

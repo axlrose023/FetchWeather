@@ -3,6 +3,9 @@ from typing import Any
 
 from fastapi import Header, HTTPException
 
+from app.config.config import create_application_config
+from app.services.weather.service import WeatherService
+
 
 class Stub:
     """
@@ -80,3 +83,16 @@ class WeatherTokenValidator(BaseInject):
         if x_token != self.config.weather.api_token:
             raise HTTPException(status_code=401, detail={"error": "Invalid token"})
         return x_token
+
+
+class WeatherServiceStub(Stub):
+    pass
+
+
+def get_weather_service() -> WeatherService:
+    config = create_application_config()
+    return WeatherService(config.weather)
+
+
+def get_app_config():
+    return create_application_config()

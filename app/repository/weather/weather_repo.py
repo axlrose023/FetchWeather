@@ -1,8 +1,8 @@
 from sqlalchemy import and_, select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models import Weather
 from app.schemas.weather import WeatherHistoryResponse
+from app.services.weather.schemas import WeatherData
 
 from .utils import create_weather_history_response, get_day_datetime_range
 
@@ -33,3 +33,15 @@ class WeatherRepository:
             return create_weather_history_response(
                 weather_records, config.weather.city, day
             )
+
+    async def add_weather(self, weather_data: WeatherData) -> int:
+        async with self.session_maker() as session:
+            weather_record = Weather(
+                city=weather_data.city,
+                temperature=weather_data.temperature,
+                date=weather_data.date,
+            )
+            session.add(weather_record)
+            await session.commit()
+            await session.refresh(weather_record)
+            return weather_record.id
