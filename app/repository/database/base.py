@@ -1,14 +1,17 @@
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.repository.user.user_repo import UserRepository
+from app.repository.task_log.task_log_repo import TaskLogRepository
+from app.repository.weather.weather_repo import WeatherRepository
 
 
 class DatabaseRepository:
     def __init__(
         self,
-        user: UserRepository,
+        weather: WeatherRepository,
+        task_log: TaskLogRepository,
     ) -> None:
-        self.user = user
+        self.weather = weather
+        self.task_log = task_log
 
     @classmethod
     def create(
@@ -16,6 +19,7 @@ class DatabaseRepository:
     ) -> "DatabaseRepository":
         if session_maker:
             return cls(
-                user=UserRepository(session_maker=session_maker),
+                weather=WeatherRepository(session_maker=session_maker),
+                task_log=TaskLogRepository(session_maker=session_maker),
             )
         return None
