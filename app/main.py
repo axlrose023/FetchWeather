@@ -10,7 +10,7 @@ from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 
 from . import SUMMARY
-from .api.routes.users import users_router
+from .api.routes.weather import weather_router
 from .config.config import ConfigDTO, create_application_config
 from .database.session import setup_database
 from .dependencies.stub import (
@@ -20,6 +20,8 @@ from .dependencies.stub import (
     InjectContextManager,
     InjectStatic,
     SessionStub,
+    WeatherTokenStub,
+    WeatherTokenValidator,
 )
 from .repository.database.base import DatabaseRepository
 from .services.logging.logging_config import setup_structlog
@@ -81,9 +83,12 @@ def create_app(
     application.dependency_overrides[DatabaseRepositoryStub] = InjectStatic(
         database_repository
     )
+    application.dependency_overrides[WeatherTokenStub] = WeatherTokenValidator(
+        application_config
+    )
 
     # Include routers
-    application.include_router(users_router)
+    application.include_router(weather_router)
 
     # Setup Prometheus metrics
     PrometheusFastApiInstrumentator(should_group_status_codes=False).instrument(

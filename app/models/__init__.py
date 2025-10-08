@@ -1,3 +1,3 @@
-from .user import User
+from .weather import Weather
 
-__all__ = ["User"]
+__all__ = ["Weather"]

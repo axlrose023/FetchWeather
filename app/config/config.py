@@ -34,9 +34,14 @@ class TokenConfig(BaseModel):
     refresh_expire_days: int = 7
 
 
+class WeatherConfig(BaseModel):
+    api_token: str = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
+    city: str = "Kyiv"
+
+
 class PostgresConfigDTO(BaseModel):
     dsn: str = Field(
-        default_factory=lambda: f"postgresql+asyncpg://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST', 'localhost')}:{os.getenv('DB_PORT', '5432')}/{os.getenv('DB_NAME')}"
+        default_factory=lambda: f"postgresql+asyncpg://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
     )
     pool_size: int = 20
     pool_max_overflow: int = 20
@@ -50,6 +55,7 @@ class ConfigDTO(BaseModel):
     web_server: WebServerConfig = WebServerConfig()
     postgres: PostgresConfigDTO = PostgresConfigDTO()
     jwt_token: TokenConfig = TokenConfig()
+    weather: WeatherConfig = WeatherConfig()
     logging: LoggingConfig = LoggingConfig()
 
 

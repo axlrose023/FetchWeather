@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
+from fastapi import Header, HTTPException
+
 
 class Stub:
     """
@@ -64,3 +66,17 @@ class SessionStub(Stub):
 
 class DatabaseRepositoryStub(Stub):
     pass
+
+
+class WeatherTokenStub(Stub):
+    pass
+
+
+class WeatherTokenValidator(BaseInject):
+    def __init__(self, config: Any) -> None:
+        self.config = config
+
+    async def __call__(self, x_token: str = Header(...)) -> str:
+        if x_token != self.config.weather.api_token:
+            raise HTTPException(status_code=401, detail={"error": "Invalid token"})
+        return x_token
