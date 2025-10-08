@@ -6,7 +6,7 @@ from app.main import create_app
 
 @pytest.fixture
 def client(test_db, test_config):
-    app = create_app(configure_logging=False, application_config=test_config)
+    app = create_app(application_config=test_config)
 
     from app.dependencies.stub import DatabaseRepositoryStub, InjectStatic
     from app.repository.database.base import DatabaseRepository
