@@ -8,13 +8,11 @@ def setup_task_listeners(
     scheduler: AsyncIOScheduler, database_repository: DatabaseRepository
 ):
     def job_success_listener(event):
-        print(f"Job {event.job_id} executed successfully")
         import asyncio
 
         asyncio.create_task(database_repository.task_log.log_success(event.retval))
 
     def job_error_listener(event):
-        print(f"Job {event.job_id} failed: {event.exception}")
         error_details = f"Job failed: {str(event.exception)}"
         import asyncio
 

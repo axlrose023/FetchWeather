@@ -12,7 +12,6 @@ async def fetch_weather(
     params = {"format": "j1", "lang": "ru"}
 
     weather_data = await weather_service.get_weather(url, params)
-    print(weather_data)
 
     weather_id = await database_repo.weather.add_weather(weather_data)
     return weather_id
